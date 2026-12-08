@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell, Moon, Sun, Search, Phone, AlertCircle, Calendar, X, RotateCw, Users, Building2, CheckSquare } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { getInitials, PIPELINE_STAGES } from '@/lib/utils';
@@ -119,7 +119,6 @@ export function Header() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { user } = useAuthStore();
-  const queryClient = useQueryClient();
   const [showReminders, setShowReminders] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -154,13 +153,11 @@ export function Header() {
       <div className="flex items-center gap-3">
         <GlobalSearch />
 
-        {/* Botão atualizar */}
+        {/* Botão atualizar — recarrega a página de verdade, não só os dados em cache */}
         <button
-          onClick={async () => {
+          onClick={() => {
             setRefreshing(true);
-            // Invalida TODOS os dados do React Query — força rebusca em toda a página
-            await queryClient.invalidateQueries();
-            setTimeout(() => setRefreshing(false), 800);
+            window.location.reload();
           }}
           className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           title="Atualizar página"
